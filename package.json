@@ -1,0 +1,24 @@
+{
+  "name": "sistema-inventario",
+  "version": "1.0.0",
+  "description": "Sistema de Inventario - Pulpería La Solución",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "inventario",
+    "mysql",
+    "express",
+    "pulperia"
+  ],
+  "author": "Felix Garcia",
+  "license": "ISC",
+  "dependencies": {
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "mysql2": "^3.22.2"
+  }
+}

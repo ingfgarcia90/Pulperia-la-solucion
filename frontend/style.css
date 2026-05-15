@@ -1,0 +1,113 @@
+/* ------------------- GLOBAL ------------------- */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Hepta Slab', serif;
+    background: #f5f5f5;
+}
+
+/* ------------------- LOGIN ------------------- */
+.contenedor-login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: #f5f5f5;
+}
+
+.login-card {
+    background: white;
+    padding: 30px 40px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    text-align: center;
+    width: 350px;
+}
+
+.login-card img {
+    height: 80px;
+    margin-bottom: 20px;
+}
+
+.login-card h2 {
+    margin-bottom: 20px;
+    color: #006B3C;
+}
+
+.login-card .campo {
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.login-card .campo label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.login-card .campo input {
+    width: 100%;
+    padding: 8px;
+    border: 2px solid #BDBDBD;
+    border-radius: 5px;
+    font-family: 'Hepta Slab', serif;
+    box-sizing: border-box;
+}
+
+.login-card .acciones {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.login-card button {
+    background-color: #006B3C;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.login-card button:hover {
+    background-color: #004d29;
+}
+
+/* ------------------- SISTEMA / DASHBOARD ------------------- */
+.modulo {
+    display: none;
+}
+
+.modulo.active {
+    display: block;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table, th, td {
+    border: 1px solid #BDBDBD;
+}
+
+th, td {
+    padding: 8px;
+    text-align: left;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+}
+
+button.agregar { background-color: #006B3C; color: #fff; }
+button.agregar:hover { background-color: #004d29; }
+
+button.eliminar { background-color: #c62828; color: #fff; }
+button.eliminar:hover { background-color: #8e0000; }
+
+button.actualizar { background-color: #ff8f00; color: #fff; }
+button.actualizar:hover { background-color: #c56000; }

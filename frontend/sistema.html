@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario - Pulpería La Solución</title>
+
+    <!-- FUENTE -->
+    <link href="https://fonts.googleapis.com/css2?family=Hepta+Slab:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- LIBRERÍA PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+
+        *{
+            box-sizing: border-box;
+        }
+
+        body{
+            font-family: 'Hepta Slab', serif;
+            margin: 0;
+            background: #f5f5f5;
+        }
+
+        .contenedor{
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ======================================================
+           MENÚ
+        ====================================================== */
+
+        .menu{
+            width: 240px;
+            background: #006B3C;
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .menu h2{
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .menu p{
+            font-size: 14px;
+            margin-bottom: 20px;
+            color: #BDBDBD;
+        }
+
+        .menu ul{
+            list-style: none;
+            padding: 0;
+        }
+
+        .menu ul li{
+            margin: 15px 0;
+        }
+
+        .menu ul li a{
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .menu ul li a:hover{
+            color: #BDBDBD;
+            transform: translateX(5px);
+        }
+
+        .icono-menu{
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+        }
+
+        /* ======================================================
+           BOTÓN CERRAR SESIÓN
+        ====================================================== */
+
+        .cerrar-sesion{
+            width: 100%;
+            padding: 10px;
+            margin-top: 20px;
+            background: #BDBDBD;
+            color: #006B3C;
+            font-weight: bold;
+            border-radius: 5px;
+            border: 2px solid #006B3C;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .cerrar-sesion:hover{
+            background: #e74c3c;
+            color: white;
+            border-color: white;
+        }
+
+        /* ======================================================
+           CONTENIDO PRINCIPAL
+        ====================================================== */
+
+        .principal{
+            flex: 1;
+            background: white;
+            padding: 40px;
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+
+        .encabezado{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #BDBDBD;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        .encabezado img{
+            height: 70px;
+        }
+
+        /* ======================================================
+           MÓDULOS
+        ====================================================== */
+
+        .modulo{
+            display: none;
+        }
+
+        .modulo.active{
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn{
+            from{
+                opacity: 0;
+            }
+            to{
+                opacity: 1;
+            }
+        }
+
+        /* ======================================================
+           FORMULARIOS
+        ====================================================== */
+
+        .formulario{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px 30px;
+            max-width: 900px;
+        }
+
+        .campo{
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo label{
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #006B3C;
+        }
+
+        .campo input,
+        .campo select{
+            padding: 10px;
+            border: 2px solid #BDBDBD;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        .campo input:focus{
+            outline: none;
+            border-color: #006B3C;
+        }
+
+        .acciones{
+            grid-column: span 2;
+            margin-top: 20px;
+        }
+
+        /* ======================================================
+           BOTONES
+        ====================================================== */
+
+        .btn{
+            padding: 12px 25px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .btn:hover{
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        .btn.verde{
+            background: #006B3C;
+            color: white;
+        }
+
+        .btn.azul{
+            background: #3498db;
+            color: white;
+        }
+
+        .btn.rojo{
+            background: #e74c3c;
+            color: white;
+        }
+
+        /* ======================================================
+           TABLAS
+        ====================================================== */
+
+        table{
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        table th{
+            background: #006B3C;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        table td{
+            border: 1px solid #BDBDBD;
+            padding: 10px;
+        }
+
+        /* ======================================================
+           CARRITO
+        ====================================================== */
+
+        .carrito-seccion{
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            margin-top: 20px;
+        }
+
+        .total-contenedor{
+            text-align: right;
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #006B3C;
+        }
+
+        .resultado{
+            margin-top: 20px;
+            min-height: 50px;
+        }
+
+        /* ======================================================
+           RESPONSIVE
+        ====================================================== */
+
+        @media(max-width: 900px){
+
+            .menu{
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .contenedor{
+                flex-direction: column;
+            }
+
+            .principal{
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .formulario{
+                grid-template-columns: 1fr;
+            }
+
+            .acciones{
+                grid-column: span 1;
+            }
+
+            table{
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <!-- ======================================================
+         MENÚ
+    ====================================================== -->
+
+    <aside class="menu">
+
+        <div style="text-align:center;">
+
+            <img
+                src="img/admin.webp"
+                width="60"
+                alt="Administrador"
+                style="margin-bottom:10px; border-radius:50%;"
+            >
+
+            <h2>Fgarcia</h2>
+            <p>Administrador</p>
+
+        </div>
+
+        <hr>
+
+        <ul>
+
+            <li>
+                <a onclick="mostrarModulo('moduloAgregar')">
+                    <img src="img/agregar-producto.png" class="icono-menu">
+                    Agregar Producto
+                </a>
+            </li>
+
+            <li>
+                <a onclick="mostrarModulo('moduloBuscar')">
+                    <img src="img/buscar-producto.png" class="icono-menu">
+                    Buscar Producto
+                </a>
+            </li>
+
+            <li>
+                <a onclick="mostrarModulo('moduloInventario')">
+                    <img src="img/inventario-general.png" class="icono-menu">
+                    Inventario General
+                </a>
+            </li>
+
+            <li>
+                <a onclick="mostrarModulo('moduloVentas')">
+                    <img src="img/venta.png" class="icono-menu">
+                    Realizar Venta
+                </a>
+            </li>
+
+            <li>
+                <a onclick="mostrarModulo('moduloHistorial')">
+                    <img src="img/ventas-realizadas.png" class="icono-menu">
+                    Ventas Realizadas
+                </a>
+            </li>
+
+            <li>
+                <a onclick="mostrarModulo('moduloActualizar')">
+                    <img src="img/actualizar-producto.png" class="icono-menu">
+                    Actualizar Producto
+                </a>
+            </li>
+
+            <li>
+                <a onclick="mostrarModulo('moduloEliminar')">
+                    <img src="img/borrar-producto.png" class="icono-menu">
+                    Eliminar Producto
+                </a>
+            </li>
+
+        </ul>
+
+        <button class="cerrar-sesion" onclick="cerrarSesion()">
+            Cerrar Sesión
+        </button>
+
+    </aside>
+
+    <!-- ======================================================
+         CONTENIDO PRINCIPAL
+    ====================================================== -->
+
+    <main class="principal">
+
+        <div class="encabezado">
+
+            <h1>Sistema de Inventario</h1>
+
+            <img
+                src="img/logo-redondo.png"
+                alt="Logo"
+            >
+
+        </div>
+
+        <!-- ======================================================
+             MÓDULO AGREGAR
+        ====================================================== -->
+
+        <section id="moduloAgregar" class="modulo active">
+
+            <h2>➕ Registrar Nuevo Producto</h2>
+
+            <form id="formAgregar" class="formulario">
+
+                <div class="campo">
+                    <label>Código</label>
+                    <input type="text" id="codigoAgregar" maxlength="4" required>
+                </div>
+
+                <div class="campo">
+                    <label>Nombre</label>
+                    <input type="text" id="nombreAgregar" required>
+                </div>
+
+                <div class="campo">
+                    <label>Sabor</label>
+                    <input type="text" id="saborAgregar">
+                </div>
+
+                <div class="campo">
+                    <label>Tipo</label>
+                    <input type="text" id="tipoAgregar">
+                </div>
+
+                <div class="campo">
+                    <label>Precio Compra</label>
+                    <input type="number" id="precioCompraAgregar" step="0.01" required>
+                </div>
+
+                <div class="campo">
+                    <label>Precio Venta</label>
+                    <input type="number" id="precioVentaAgregar" step="0.01" required>
+                </div>
+
+                <div class="campo">
+                    <label>Presentación</label>
+                    <input type="text" id="presentacionAgregar">
+                </div>
+
+                <div class="campo">
+                    <label>Cantidad</label>
+                    <input type="number" id="cantidadAgregar" required>
+                </div>
+
+                <div class="acciones">
+                    <button type="submit" class="btn verde">
+                        Guardar Producto
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- ======================================================
+             MÓDULO BUSCAR
+        ====================================================== -->
+
+        <section id="moduloBuscar" class="modulo">
+
+            <h2>🔍 Buscar Producto</h2>
+
+            <div class="formulario">
+
+                <div class="campo">
+                    <label>Código</label>
+                    <input type="text" id="codigoBuscar" maxlength="4">
+                </div>
+
+                <div class="acciones">
+                    <button class="btn azul" onclick="buscarProducto()">
+                        Buscar
+                    </button>
+                </div>
+
+            </div>
+
+            <div id="resultadoBuscar" class="resultado"></div>
+
+        </section>
+
+        <!-- ======================================================
+             INVENTARIO
+        ====================================================== -->
+
+        <section id="moduloInventario" class="modulo">
+
+            <h2>📋 Inventario General</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Sabor</th>
+                        <th>Tipo</th>
+                        <th>Compra</th>
+                        <th>Venta</th>
+                        <th>Presentación</th>
+                        <th>Stock</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaProductos"></tbody>
+
+            </table>
+
+        </section>
+
+        <!-- ======================================================
+             VENTAS
+        ====================================================== -->
+
+        <section id="moduloVentas" class="modulo">
+
+            <h2>🛒 Realizar Venta</h2>
+
+            <div class="formulario">
+
+                <div class="campo">
+                    <label>Código</label>
+                    <input type="text" id="codigoVentaInput">
+                </div>
+
+                <div class="campo">
+                    <label>Cantidad</label>
+                    <input type="number" id="cantidadVentaInput" value="1">
+                </div>
+
+                <div class="acciones">
+                    <button class="btn azul" onclick="agregarAlCarrito()">
+                        Añadir
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="carrito-seccion">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Precio</th>
+                            <th>Cantidad</th>
+                            <th>Subtotal</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="cuerpoCarrito"></tbody>
+
+                </table>
+
+                <div class="total-contenedor">
+                    TOTAL: C$ <span id="totalVenta">0.00</span>
+                </div>
+
+                <div style="text-align:right; margin-top:20px;">
+
+                    <button class="btn verde" onclick="confirmarVenta()">
+                        Confirmar Venta
+                    </button>
+
+                    <button
+                        class="btn azul"
+                        id="btnImprimirFactura"
+                        onclick="imprimirTicket()"
+                        style="display:none;"
+                    >
+                        Generar Factura PDF
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================================
+             ACTUALIZAR
+        ====================================================== -->
+
+        <section id="moduloActualizar" class="modulo">
+
+            <h2>🔄 Actualizar Producto</h2>
+
+            <div class="formulario">
+
+                <div class="campo">
+                    <label>Código</label>
+                    <input type="text" id="codigoActualizar" maxlength="4">
+                </div>
+
+                <div class="acciones">
+                    <button class="btn azul" onclick="cargarDatosParaActualizar()">
+                        Cargar Datos
+                    </button>
+                </div>
+
+            </div>
+
+            <div
+                id="formEdicion"
+                style="display:none; margin-top:20px;"
+                class="formulario"
+            >
+
+                <div class="campo">
+                    <label>Nuevo Nombre</label>
+                    <input type="text" id="nuevoNombre">
+                </div>
+
+                <div class="campo">
+                    <label>Nuevo Sabor</label>
+                    <input type="text" id="nuevoSabor">
+                </div>
+
+                <div class="campo">
+                    <label>Nuevo Tipo</label>
+                    <input type="text" id="nuevoTipo">
+                </div>
+
+                <div class="campo">
+                    <label>Nuevo Precio Compra</label>
+                    <input type="number" id="nuevoPrecioCompra">
+                </div>
+
+                <div class="campo">
+                    <label>Nuevo Precio Venta</label>
+                    <input type="number" id="nuevoPrecioVenta">
+                </div>
+
+                <div class="campo">
+                    <label>Nueva Presentación</label>
+                    <input type="text" id="nuevaPresentacion">
+                </div>
+
+                <div class="campo">
+                    <label>Nuevo Stock</label>
+                    <input type="number" id="nuevoStock">
+                </div>
+
+                <div class="acciones">
+                    <button class="btn verde" onclick="guardarCambios()">
+                        Guardar Cambios
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================================
+             HISTORIAL
+        ====================================================== -->
+
+        <section id="moduloHistorial" class="modulo">
+
+            <h2>📅 Historial de Ventas</h2>
+
+            <div
+                class="formulario"
+                style="grid-template-columns:1fr 1fr auto;"
+            >
+
+                <div class="campo">
+                    <label>Desde</label>
+                    <input type="date" id="fechaInicio">
+                </div>
+
+                <div class="campo">
+                    <label>Hasta</label>
+                    <input type="date" id="fechaFin">
+                </div>
+
+                <div class="acciones"
+                     style="grid-column:span 1; align-self:end;">
+
+                    <button class="btn verde" onclick="filtrarVentas()">
+                        Filtrar
+                    </button>
+
+                </div>
+
+            </div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaHistorial"></tbody>
+
+            </table>
+
+        </section>
+
+        <!-- ======================================================
+             ELIMINAR
+        ====================================================== -->
+
+        <section id="moduloEliminar" class="modulo">
+
+            <h2>🗑️ Eliminar Producto</h2>
+
+            <div class="formulario">
+
+                <div class="campo">
+                    <label>Código</label>
+                    <input
+                        type="text"
+                        id="codigoEliminarInput"
+                        maxlength="4"
+                    >
+                </div>
+
+                <div class="acciones">
+                    <button class="btn rojo" onclick="eliminarProducto()">
+                        Eliminar Producto
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
